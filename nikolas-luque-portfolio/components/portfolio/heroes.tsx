@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowDown, MessageCircle, Orbit, RotateCcw } from "lucide-react";
+import { ArrowDown, MessageCircle, Orbit, Play, RotateCcw } from "lucide-react";
 import type { HeroEvent, HeroId, HeroesStage } from "@/lib/heroes-stage";
 import "./heroes.css";
 
@@ -26,13 +26,16 @@ const claws = [0, 1, 2, 3].map(i => {
 });
 
 export function PortfolioHeroes() {
-  const root = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HeroesStage | null>(null), touched = useRef(false);
+  const root = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HeroesStage | null>(null), touched = useRef(false), forced = useRef(false);
+  const [quiet, setQuiet] = useState(false);
   const [selected, setSelected] = useState(0), [progress, setProgress] = useState<number | null>(0), [failed, setFailed] = useState(false), [slash, setSlash] = useState<{ side: "right" | "left"; key: number } | null>(null), [hit, setHit] = useState(0), [text, setText] = useState(0);
   const hero = heroes[selected], shown = useRef(0);
 
   useEffect(() => {
     const section = root.current!, reduced = matchMedia("(prefers-reduced-motion: reduce)"); let disposed = false, visible = false, timer = 0;
-    const still = () => reduced.matches || document.documentElement.dataset.motionPaused === "true";
+    // Manda el control de movimiento del portafolio, que ya parte de la preferencia del sistema.
+    const paused = () => { const value = document.documentElement.dataset.motionPaused; return value ? value === "true" : reduced.matches; };
+    const still = () => !forced.current && paused();
     const light = matchMedia("(pointer: coarse)").matches || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const listen = (event: HeroEvent, id: HeroId, value = 0) => {
       if (disposed) return;
@@ -59,25 +62,31 @@ export function PortfolioHeroes() {
     const view = new IntersectionObserver(([entry]) => {
       const now = entry.intersectionRatio > 0.35; if (now && !visible) { visible = true; if (stage.current) { stage.current.start(); pick(shown.current); } } else if (entry.intersectionRatio < 0.02 && visible) { visible = false; clearTimeout(timer); stage.current?.stop(); }
     }, { threshold: [0, 0.02, 0.35, 0.6] });
+    const motion = () => { forced.current = false; const now = paused(); setQuiet(before => { if (before && !now && visible) queueMicrotask(() => { if (!disposed) pick(shown.current); }); return now; }); };
+    motion(); addEventListener("portfolio-motion-change", motion); reduced.addEventListener("change", motion);
     const size = new ResizeObserver(() => stage.current?.resize()); size.observe(section); near.observe(section); view.observe(section);
     const move = (event: PointerEvent) => { if (event.pointerType === "mouse" && visible) stage.current?.look((event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1); };
     addEventListener("pointermove", move, { passive: true });
-    return () => { disposed = true; clearTimeout(timer); near.disconnect(); view.disconnect(); size.disconnect(); removeEventListener("pointermove", move); stage.current?.dispose(); stage.current = null; };
+    return () => { disposed = true; clearTimeout(timer); near.disconnect(); view.disconnect(); size.disconnect(); removeEventListener("pointermove", move); removeEventListener("portfolio-motion-change", motion); reduced.removeEventListener("change", motion); stage.current?.dispose(); stage.current = null; };
   }, []);
 
   const choose = useCallback((index: number) => { touched.current = true; shown.current = index; setSelected(index); setFailed(false); setSlash(null); void stage.current?.show(heroes[index].id); }, []);
 
-  return <section id="personajes" ref={root} className="heroes" aria-labelledby="heroes-title" style={{ "--sky-1": hero.sky[0], "--sky-2": hero.sky[1], "--sky-3": hero.sky[2] } as CSSProperties}>
+  /** Quien pide ver la animación la ve, aunque el sistema o la página estén en modo sin movimiento. */
+  const play = () => { forced.current = true; setQuiet(false); choose(shown.current); };
+
+  return <section id="personajes" ref={root} className="heroes" data-quiet={quiet} aria-labelledby="heroes-title" style={{ "--sky-1": hero.sky[0], "--sky-2": hero.sky[1], "--sky-3": hero.sky[2] } as CSSProperties}>
     <div className={`heroes-window ${hit ? `hit-${hit % 2}` : ""}`}>
       <div className="heroes-sky" key={hero.id} aria-hidden="true"/><div className="heroes-haze" aria-hidden="true"/>
       <canvas ref={canvas} aria-hidden="true"/>
-      <button type="button" className="heroes-touch" onClick={() => { touched.current = true; stage.current?.somersault(); }} aria-label={selected === 0 ? "Hacer que Sun Wukong dé una voltereta en su nube" : `Repetir la entrada de ${hero.name}`}/>
+      <button type="button" className="heroes-touch" onClick={() => { if (quiet) { play(); return; } touched.current = true; stage.current?.somersault(); }} aria-label={selected === 0 ? "Hacer que Sun Wukong dé una voltereta en su nube" : `Repetir la entrada de ${hero.name}`}/>
       {slash && <svg key={slash.key} className={`heroes-slash slash-${slash.side}`} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="slash-light" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#fff"/><stop offset=".5" stopColor="#f3eafd"/><stop offset="1" stopColor="#ffd88a"/></linearGradient></defs>{claws.map((d, i) => <g key={i} style={{ "--i": i } as CSSProperties}><path d={d} className="slash-edge"/><path d={d} className="slash-open"/></g>)}</svg>}
       <div className="heroes-copy" key={`${hero.id}-${text}`}>
         <h2 id="heroes-title">{hero.title[0]}<br/><em>{hero.title[1]}</em></h2>
         <p>{hero.text}</p>
         <div className="heroes-actions"><a className="button button-lime" href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={19}/> Cuéntame tu idea</a><a className="heroes-works" href="#trabajos">Ver mis trabajos <ArrowDown size={17}/></a></div>
       </div>
+      {!failed && progress === null && <button type="button" className={`heroes-play ${quiet ? "is-quiet" : ""}`} onClick={play}>{quiet ? <Play size={20} fill="currentColor"/> : <RotateCcw size={16}/>} {quiet ? "Ver animación" : "Repetir animación"}</button>}
       <div className="heroes-status" role="status">{failed ? <>No se pudo cargar el personaje. <button type="button" onClick={() => choose(selected)}><RotateCcw size={15}/> Reintentar</button></> : progress !== null ? <><i style={{ transform: `scaleX(${Math.max(progress, 0.04)})` }}/><span>{hero.name} viene en camino</span></> : null}</div>
       <div className="heroes-dock">
         <div className="heroes-picker" role="group" aria-label="Elige un personaje">{heroes.map((item, i) => <button key={item.id} type="button" aria-pressed={i === selected} onClick={event => { choose(i); const bar = event.currentTarget.parentElement!; bar.scrollTo({ left: event.currentTarget.offsetLeft - (bar.clientWidth - event.currentTarget.offsetWidth) / 2, behavior: "smooth" }); }}>{item.name}</button>)}</div>

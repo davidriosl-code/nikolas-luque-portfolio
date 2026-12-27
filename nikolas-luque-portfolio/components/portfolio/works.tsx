@@ -121,7 +121,7 @@ function useStill() {
   const [still, setStill] = useState(false);
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const read = () => setStill(reduced.matches || document.documentElement.dataset.motionPaused === "true");
+    const read = () => { const value = document.documentElement.dataset.motionPaused; setStill(value ? value === "true" : reduced.matches); };
     read(); reduced.addEventListener("change", read); window.addEventListener("portfolio-motion-change", read);
     return () => { reduced.removeEventListener("change", read); window.removeEventListener("portfolio-motion-change", read); };
   }, []);

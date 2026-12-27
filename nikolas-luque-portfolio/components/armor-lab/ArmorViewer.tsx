@@ -119,10 +119,12 @@ function Mark85Animation({
   scene,
   animations,
   exploded,
+  replay,
 }: {
   scene: THREE.Group;
   animations: THREE.AnimationClip[];
   exploded: boolean;
+  replay: number;
 }) {
   const mixer = useMemo(
     () => new THREE.AnimationMixer(scene),
@@ -140,6 +142,11 @@ function Mark85Animation({
 
   const progress = useRef(0);
 
+  // Al abrir el modelo o pedir la entrada, la armadura parte abierta y se arma.
+  useEffect(() => {
+    if (replay) progress.current = 1;
+  }, [replay]);
+
   useEffect(() => {
     return () => {
       mixer.stopAllAction();
@@ -148,7 +155,7 @@ function Mark85Animation({
 
   useFrame((_, delta) => {
     const target = exploded ? 1 : 0;
-    const smoothing = 1 - Math.exp(-delta * 2.8);
+    const smoothing = 1 - Math.exp(-Math.min(delta, 0.05) * 1.9);
 
     progress.current = THREE.MathUtils.lerp(
       progress.current,
@@ -172,13 +179,15 @@ function Mark85Animation({
 
   return null;
 }
-/** Respiración, capa, alas o nube: el movimiento en reposo de cada personaje. */
-function IdleAnimation({
+/** La entrada propia de cada personaje y, después, su movimiento en reposo. */
+function CharacterAnimation({
   scene,
   animations,
+  replay,
 }: {
   scene: THREE.Group;
   animations: THREE.AnimationClip[];
+  replay: number;
 }) {
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene]);
 
@@ -186,11 +195,31 @@ function IdleAnimation({
     const clip =
       animations.find((item) => /^(Idle|Vuelo)/.test(item.name)) ??
       animations[0];
-    if (clip) mixer.clipAction(clip).play();
+    if (!clip) return;
+
+    const idle = mixer.clipAction(clip);
+    const entrance = animations.find((item) => item.name.startsWith("Entrada"));
+    const enter = replay && entrance ? mixer.clipAction(entrance) : null;
+
+    const settle = () => {
+      idle.reset().play();
+      if (enter) idle.crossFadeFrom(enter, 0.45, false);
+    };
+
+    if (enter) {
+      enter.setLoop(THREE.LoopOnce, 1);
+      enter.clampWhenFinished = true;
+      enter.reset().play();
+      mixer.addEventListener("finished", settle);
+    } else {
+      settle();
+    }
+
     return () => {
+      mixer.removeEventListener("finished", settle);
       mixer.stopAllAction();
     };
-  }, [animations, mixer]);
+  }, [animations, mixer, replay]);
 
   useFrame((_, delta) => {
     mixer.update(Math.min(delta, 0.05));
@@ -202,9 +231,11 @@ function IdleAnimation({
 function Character({
   model,
   exploded,
+  replay,
 }: {
   model: ModelConfig;
   exploded: boolean;
+  replay: number;
 }) {
   const { scene, animations } = useGLTF(model.file.startsWith("../") ? model.file.replace("..", "/models") : `/models/armor-lab/${model.file}`);
   const instance = useMemo(() => {
@@ -305,11 +336,15 @@ function Character({
     });
   }, [instance]);
 
+  useEffect(() => {
+    if (isIronMan && replay) progress.current = 1;
+  }, [isIronMan, replay]);
+
   useFrame((_, delta) => {
     if (!isIronMan) return;
 
     const target = exploded ? 1 : 0;
-    const smoothing = 1 - Math.exp(-delta * 2.8);
+    const smoothing = 1 - Math.exp(-Math.min(delta, 0.05) * 1.9);
 
     progress.current = THREE.MathUtils.lerp(
       progress.current,
@@ -330,13 +365,14 @@ function Character({
         <primitive object={instance} />
       </group>
       {model.file.startsWith("../personajes/") && (
-        <IdleAnimation scene={instance} animations={animations} />
+        <CharacterAnimation scene={instance} animations={animations} replay={replay} />
       )}
       {model.id === "mark-85" && (
         <Mark85Animation
           scene={instance}
           animations={animations}
           exploded={exploded}
+          replay={replay}
         />
       )}
     </Bounds>
@@ -394,10 +430,12 @@ function Scene({
   model,
   view,
   exploded,
+  replay,
 }: {
   model: ModelConfig;
   view: View;
   exploded: boolean;
+  replay: number;
 }) {
   return (
     <Canvas
@@ -435,7 +473,7 @@ function Scene({
       />
 
       <Suspense fallback={null}>
-        <Character key={model.id} model={model} exploded={exploded} />
+        <Character key={model.id} model={model} exploded={exploded} replay={replay} />
       </Suspense>
 
       <OrbitControls
@@ -464,6 +502,13 @@ export default function ArmorViewer({ initialModel }: { initialModel?: string } 
 
   const [view, setView] = useState<View>("free");
   const [exploded, setExploded] = useState(false);
+  // 0 = sin entrada automática, para quien pidió menos movimiento en su sistema.
+  const [replay, setReplay] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : 1
+  );
 
   const model = MODELS[selected];
 
@@ -661,7 +706,7 @@ export default function ArmorViewer({ initialModel }: { initialModel?: string } 
       </header>
 
       <section className="armor-stage">
-        <Scene key={model.id} model={model} view={view} exploded={exploded} />
+        <Scene key={model.id} model={model} view={view} exploded={exploded} replay={replay} />
 
         <div className="armor-title">
           <div className="armor-eyebrow">
@@ -709,6 +754,21 @@ export default function ArmorViewer({ initialModel }: { initialModel?: string } 
                     {item.toUpperCase()}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="armor-control-label">ANIMATION</div>
+              <div className="armor-views">
+                <button
+                  className="active"
+                  onClick={() => {
+                    setExploded(false);
+                    setReplay((value) => value + 1);
+                  }}
+                >
+                  ▶ VER ANIMACIÓN
+                </button>
               </div>
             </div>
 
