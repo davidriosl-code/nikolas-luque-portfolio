@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowDown, MessageCircle, Orbit, Play, RotateCcw } from "lucide-react";
 import type { HeroEvent, HeroId, HeroesStage } from "@/lib/heroes-stage";
+import { ClawSlash } from "./claw-slash";
 import "./heroes.css";
 
 type Hero = { id: HeroId; name: string; title: [string, string]; text: string; sky: [string, string, string]; model: string; author: string; source: string };
@@ -17,13 +18,6 @@ const heroes: Hero[] = [
   { id: "paladin", name: "Fallen Paladin", title: ["Construyo para", "que resista."], text: "Accesos, permisos y datos ordenados desde el primer día.", sky: ["#0f1022", "#34355f", "#8f86c9"], model: "paladin", author: "Pigcraft", source: `${sketchfab}fallen-paladin-in-corrupted-black-plate-armor-df3056caff7e4f079bd4eec0fa9bcd54` },
 ];
 const whatsapp = "https://wa.me/51974988237?text=Hola%20Nikolas%2C%20vi%20tu%20portafolio%20y%20quiero%20contarte%20mi%20idea.";
-
-/** Cuatro garras que abren la pantalla: cada una es una tira que se afina en las puntas. */
-const claws = [0, 1, 2, 3].map(i => {
-  const x = 210 + i * 175, top = 40 + Math.abs(i - 1.4) * 55, bottom = 960 - Math.abs(i - 1.7) * 70, wide = 17 - Math.abs(i - 1.5) * 3.5, left: string[] = [], right: string[] = [];
-  for (let k = 0; k <= 14; k++) { const t = k / 14, y = top + (bottom - top) * t, cx = x + 210 - t * 330 + Math.sin(t * Math.PI) * 60, w = Math.sin(Math.PI * Math.pow(t, 0.8)) * wide, j = ((k * 37 + i * 53) % 11) - 5; left.push(`${(cx - w + j * 0.9).toFixed(1)},${y.toFixed(1)}`); right.unshift(`${(cx + w - j * 0.7).toFixed(1)},${(y + j).toFixed(1)}`); }
-  return `M${left.join("L")}L${right.join("L")}Z`;
-});
 
 export function PortfolioHeroes() {
   const root = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HeroesStage | null>(null), touched = useRef(false), forced = useRef(false);
@@ -44,7 +38,7 @@ export function PortfolioHeroes() {
       if (event === "enter") {
         setProgress(null); setText(value => value + 1); clearTimeout(timer);
         // En computadora el desfile sigue solo hasta que alguien elige; en el celular no gasta datos sin permiso.
-        if (!light && !still()) { const next = (shown.current + 1) % heroes.length; void stage.current?.load(heroes[next].id).catch(() => null); timer = window.setTimeout(() => { if (visible && !touched.current && !document.hidden) pick(next); }, id === "wukong" ? 9500 : 8500); }
+        if (!light && !still()) { const next = (shown.current + 1) % heroes.length; void stage.current?.load(heroes[next].id).catch(() => null); timer = window.setTimeout(() => { if (visible && !touched.current && !document.hidden) pick(next); }, id === "mark85" || id === "classic" ? 11500 : id === "wukong" ? 9500 : 8500); }
       }
       if (event === "impact") setHit(value => value + 1);
       if (event === "slash-right" || event === "slash-left") { setSlash({ side: event === "slash-right" ? "right" : "left", key: performance.now() }); setHit(value => value + 1); }
@@ -70,7 +64,11 @@ export function PortfolioHeroes() {
     return () => { disposed = true; clearTimeout(timer); near.disconnect(); view.disconnect(); size.disconnect(); removeEventListener("pointermove", move); removeEventListener("portfolio-motion-change", motion); reduced.removeEventListener("change", motion); stage.current?.dispose(); stage.current = null; };
   }, []);
 
-  const choose = useCallback((index: number) => { touched.current = true; shown.current = index; setSelected(index); setFailed(false); setSlash(null); void stage.current?.show(heroes[index].id); }, []);
+  const choose = useCallback((index: number) => { touched.current = true;
+    // Elegir un personaje es pedir verlo: se anima aunque el sistema reduzca el movimiento, salvo que se haya pausado a mano.
+    let stopped = false; try { stopped = localStorage.getItem("nikolas-motion-paused") === "true"; } catch {}
+    if (!stopped && matchMedia("(prefers-reduced-motion: reduce)").matches) { forced.current = true; setQuiet(false); }
+    shown.current = index; setSelected(index); setFailed(false); setSlash(null); void stage.current?.show(heroes[index].id); }, []);
 
   /** Quien pide ver la animación la ve, aunque el sistema o la página estén en modo sin movimiento. */
   const play = () => { forced.current = true; setQuiet(false); choose(shown.current); };
@@ -80,7 +78,7 @@ export function PortfolioHeroes() {
       <div className="heroes-sky" key={hero.id} aria-hidden="true"/><div className="heroes-haze" aria-hidden="true"/>
       <canvas ref={canvas} aria-hidden="true"/>
       <button type="button" className="heroes-touch" onClick={() => { if (quiet) { play(); return; } touched.current = true; stage.current?.somersault(); }} aria-label={selected === 0 ? "Hacer que Sun Wukong dé una voltereta en su nube" : `Repetir la entrada de ${hero.name}`}/>
-      {slash && <svg key={slash.key} className={`heroes-slash slash-${slash.side}`} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="slash-light" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#fff"/><stop offset=".5" stopColor="#f3eafd"/><stop offset="1" stopColor="#ffd88a"/></linearGradient></defs>{claws.map((d, i) => <g key={i} style={{ "--i": i } as CSSProperties}><path d={d} className="slash-edge"/><path d={d} className="slash-open"/></g>)}</svg>}
+      {slash && <ClawSlash key={slash.key} side={slash.side}/>}
       <div className="heroes-copy" key={`${hero.id}-${text}`}>
         <h2 id="heroes-title">{hero.title[0]}<br/><em>{hero.title[1]}</em></h2>
         <p>{hero.text}</p>

@@ -4,24 +4,25 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Bounds,
-  Environment,
-
   OrbitControls,
   useGLTF,
 } from "@react-three/drei";
 import * as THREE from "three";
 import { clone as cloneRigged } from "three/examples/jsm/utils/SkeletonUtils.js";
+import type { HeroId } from "@/lib/heroes-stage";
+import { ArmorStage, type StageControls } from "./ArmorStage";
 
 type ModelConfig = {
   id: string;
   name: string;
-  file: string;
+  /** Personaje de la escena con su entrada y sus efectos. */
+  hero: HeroId;
+  /** Archivo por piezas, solo en las armaduras que se desarman. */
+  armor?: string;
   subtitle: string;
   accent: string;
   background: string;
   light: string;
-  /** Giro inicial en grados para que FRONT muestre la cara. */
-  yaw?: number;
   /** El Iron Man clásico viene acostado en su archivo original. */
   pitch?: number;
   /** Autoría del modelo base (licencia CC BY 4.0: el crédito es obligatorio). */
@@ -31,8 +32,9 @@ type ModelConfig = {
 const MODELS: ModelConfig[] = [
   {
     id: "iron-man",
+    hero: "classic",
     name: "IRON MAN",
-    file: "iron-man.glb",
+    armor: "iron-man.glb",
     pitch: -90,
     subtitle: "STARK INDUSTRIES / ARMOR LAB",
     accent: "#55dcff",
@@ -42,8 +44,9 @@ const MODELS: ModelConfig[] = [
   },
   {
     id: "mark-85",
+    hero: "mark85",
     name: "IRON MAN MARK 85",
-    file: "mark85-disassembly-animated.glb",
+    armor: "mark85-disassembly-animated.glb",
     subtitle: "NANOTECH ARMOR / MARK LXXXV",
     accent: "#ff624d",
     background: "#170a0e",
@@ -52,9 +55,8 @@ const MODELS: ModelConfig[] = [
   },
   {
     id: "wukong",
+    hero: "wukong",
     name: "WUKONG",
-    file: "../personajes/wukong.glb",
-    yaw: -90,
     subtitle: "CELESTIAL TEMPLE / LEGEND",
     accent: "#ffc46a",
     background: "#19100a",
@@ -63,9 +65,8 @@ const MODELS: ModelConfig[] = [
   },
   {
     id: "killmonger",
+    hero: "killmonger",
     name: "KILLMONGER",
-    file: "../personajes/killmonger.glb",
-    yaw: -90,
     subtitle: "GOLDEN ARMOR / TACTICAL DISPLAY",
     accent: "#f1c765",
     background: "#110f0b",
@@ -74,9 +75,8 @@ const MODELS: ModelConfig[] = [
   },
   {
     id: "ember",
+    hero: "ember",
     name: "EMBER",
-    file: "../personajes/ember.glb",
-    yaw: -90,
     subtitle: "FALLEN ANGEL / INFERNAL REALM",
     accent: "#ff784e",
     background: "#1a090b",
@@ -85,9 +85,8 @@ const MODELS: ModelConfig[] = [
   },
   {
     id: "paladin",
+    hero: "paladin",
     name: "FALLEN PALADIN",
-    file: "../personajes/paladin.glb",
-    yaw: -90,
     subtitle: "CORRUPTED CITADEL / DARK FANTASY",
     accent: "#bc9aff",
     background: "#100c1b",
@@ -96,9 +95,8 @@ const MODELS: ModelConfig[] = [
   },
   {
     id: "panther",
+    hero: "panther",
     name: "BLACK PANTHER",
-    file: "../personajes/panther.glb",
-    yaw: -90,
     subtitle: "WAKANDAN TECHNOLOGY / VIBRANIUM",
     accent: "#a789ff",
     background: "#0e0b1c",
@@ -179,55 +177,6 @@ function Mark85Animation({
 
   return null;
 }
-/** La entrada propia de cada personaje y, después, su movimiento en reposo. */
-function CharacterAnimation({
-  scene,
-  animations,
-  replay,
-}: {
-  scene: THREE.Group;
-  animations: THREE.AnimationClip[];
-  replay: number;
-}) {
-  const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene]);
-
-  useEffect(() => {
-    const clip =
-      animations.find((item) => /^(Idle|Vuelo)/.test(item.name)) ??
-      animations[0];
-    if (!clip) return;
-
-    const idle = mixer.clipAction(clip);
-    const entrance = animations.find((item) => item.name.startsWith("Entrada"));
-    const enter = replay && entrance ? mixer.clipAction(entrance) : null;
-
-    const settle = () => {
-      idle.reset().play();
-      if (enter) idle.crossFadeFrom(enter, 0.45, false);
-    };
-
-    if (enter) {
-      enter.setLoop(THREE.LoopOnce, 1);
-      enter.clampWhenFinished = true;
-      enter.reset().play();
-      mixer.addEventListener("finished", settle);
-    } else {
-      settle();
-    }
-
-    return () => {
-      mixer.removeEventListener("finished", settle);
-      mixer.stopAllAction();
-    };
-  }, [animations, mixer, replay]);
-
-  useFrame((_, delta) => {
-    mixer.update(Math.min(delta, 0.05));
-  });
-
-  return null;
-}
-
 function Character({
   model,
   exploded,
@@ -237,7 +186,7 @@ function Character({
   exploded: boolean;
   replay: number;
 }) {
-  const { scene, animations } = useGLTF(model.file.startsWith("../") ? model.file.replace("..", "/models") : `/models/armor-lab/${model.file}`);
+  const { scene, animations } = useGLTF(`/models/armor-lab/${model.armor}`);
   const instance = useMemo(() => {
     // Copia que respeta el esqueleto. Sus huesos se actualizan antes de medirlo:
     // si no, Bounds encuadra una caja vacía y la cámara termina bajo los pies.
@@ -252,6 +201,26 @@ function Character({
     });
     return copy;
   }, [scene]);
+  const ground = useMemo(() => {
+    const box = new THREE.Box3()
+      .setFromObject(instance)
+      .applyMatrix4(
+        new THREE.Matrix4().makeRotationX(
+          THREE.MathUtils.degToRad(model.pitch ?? 0)
+        )
+      );
+    const center = box.getCenter(new THREE.Vector3());
+    const scale = 2.2 / Math.max(box.max.y - box.min.y, 0.001);
+
+    return {
+      scale,
+      position: [
+        -center.x * scale,
+        -box.min.y * scale,
+        -center.z * scale,
+      ] as [number, number, number],
+    };
+  }, [instance, model.pitch]);
   const progress = useRef(0);
 
   const isIronMan =
@@ -360,13 +329,13 @@ function Character({
   });
 
   return (
-    <Bounds fit clip margin={1.35}>
-      <group rotation={[THREE.MathUtils.degToRad(model.pitch ?? 0), THREE.MathUtils.degToRad(model.yaw ?? 0), 0]}>
-        <primitive object={instance} />
+    <Bounds fit clip margin={1.9}>
+      {/* Cada archivo trae otra escala y otro origen: aquí mide 2,2 y sus pies tocan la cuadrícula. */}
+      <group scale={ground.scale} position={ground.position}>
+        <group rotation={[THREE.MathUtils.degToRad(model.pitch ?? 0), 0, 0]}>
+          <primitive object={instance} />
+        </group>
       </group>
-      {model.file.startsWith("../personajes/") && (
-        <CharacterAnimation scene={instance} animations={animations} replay={replay} />
-      )}
       {model.id === "mark-85" && (
         <Mark85Animation
           scene={instance}
@@ -426,6 +395,21 @@ function CameraPreset({
 
 
 
+/** Sube el encuadre: el panel de controles tapa la parte baja de la pantalla. */
+function ClearOfPanel() {
+  const { camera, size } = useThree();
+
+  useEffect(() => {
+    const view = camera as THREE.PerspectiveCamera;
+    const panel = document.querySelector<HTMLElement>(".armor-controls");
+    const covered = panel ? size.height - panel.offsetTop : 0;
+    view.setViewOffset(size.width, size.height, 0, covered / 2, size.width, size.height);
+    return () => view.clearViewOffset();
+  }, [camera, size]);
+
+  return null;
+}
+
 function Scene({
   model,
   view,
@@ -468,8 +452,8 @@ function Scene({
       />
 
       <gridHelper
-        args={[24, 24, model.accent, "#303040"]}
-        position={[0, -2, 0]}
+        args={[18, 30, model.accent, "#303040"]}
+        position={[0, 0, 0]}
       />
 
       <Suspense fallback={null}>
@@ -486,6 +470,7 @@ function Scene({
       />
 
       <CameraPreset view={view} modelId={model.id} />
+      <ClearOfPanel />
     </Canvas>
   );
 }
@@ -502,20 +487,32 @@ export default function ArmorViewer({ initialModel }: { initialModel?: string } 
 
   const [view, setView] = useState<View>("free");
   const [exploded, setExploded] = useState(false);
-  // 0 = sin entrada automática, para quien pidió menos movimiento en su sistema.
-  const [replay, setReplay] = useState(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 0
-      : 1
-  );
+  // La escena con vuelo, humo y efectos es la vista principal; desarmar abre el modelo por piezas.
+  const [taken, setTaken] = useState(false);
+  const [replay, setReplay] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const stage = useRef<StageControls>(null);
 
   const model = MODELS[selected];
 
   const selectModel = (index: number) => {
     setSelected(index);
     setExploded(false);
+    setTaken(false);
+    setPaused(false);
     setView("free");
+  };
+
+  const selectView = (next: View) => {
+    setView(next);
+    stage.current?.view(next);
+  };
+
+  const play = () => {
+    setExploded(false);
+    setTaken(false);
+    setPaused(false);
+    setReplay((value) => value + 1);
   };
 
   return (
@@ -687,8 +684,8 @@ export default function ArmorViewer({ initialModel }: { initialModel?: string } 
         @media (max-width: 700px) {
           .armor-header { padding: 18px; }
           .armor-brand { font-size: 10px; }
-          .armor-title { top: 12%; }
-          .armor-title h1 { font-size: 40px; }
+          .armor-title { top: 9%; }
+          .armor-title h1 { font-size: 26px; }
           .armor-controls { bottom: 10px; padding: 12px; }
           .armor-bottom { align-items: start; flex-direction: column; }
           .armor-hint { text-align: left; }
@@ -706,7 +703,18 @@ export default function ArmorViewer({ initialModel }: { initialModel?: string } 
       </header>
 
       <section className="armor-stage">
-        <Scene key={model.id} model={model} view={view} exploded={exploded} replay={replay} />
+        {taken && model.armor ? (
+          <Scene key={model.id} model={model} view={view} exploded={exploded} replay={0} />
+        ) : (
+          <ArmorStage
+            ref={stage}
+            hero={model.hero}
+            replay={replay}
+            paused={paused}
+            accent={model.accent}
+            background={model.background}
+          />
+        )}
 
         <div className="armor-title">
           <div className="armor-eyebrow">
@@ -748,7 +756,7 @@ export default function ArmorViewer({ initialModel }: { initialModel?: string } 
                   <button
                     key={item}
                     className={view === item ? "active" : ""}
-                    onClick={() => setView(item)}
+                    onClick={() => selectView(item)}
                     aria-pressed={view === item}
                   >
                     {item.toUpperCase()}
@@ -762,32 +770,34 @@ export default function ArmorViewer({ initialModel }: { initialModel?: string } 
               <div className="armor-views">
                 <button
                   className="active"
-                  onClick={() => {
-                    setExploded(false);
-                    setReplay((value) => value + 1);
-                  }}
+                  onClick={play}
                 >
                   ▶ VER ANIMACIÓN
                 </button>
+                {!taken && (
+                  <button onClick={() => setPaused((value) => !value)} aria-pressed={paused}>
+                    {paused ? "CONTINUAR" : "PAUSAR"}
+                  </button>
+                )}
               </div>
             </div>
 
-            {(model.id === "iron-man" || model.id === "mark-85") && (
+            {model.armor && (
               <div className="armor-assembly">
                 <div className="armor-control-label">
-                  ARMOR SYSTEM / EXPLODED VIEW
+                  ARMOR SYSTEM
                 </div>
                 <div className="armor-views">
                   <button
-                    className={!exploded ? "active" : ""}
-                    onClick={() => setExploded(false)}
-                    aria-pressed={!exploded}
+                    className={taken && !exploded ? "active" : ""}
+                    onClick={() => { setTaken(true); setExploded(false); }}
+                    aria-pressed={taken && !exploded}
                   >
                     ASSEMBLE
                   </button>
                   <button
                     className={exploded ? "active" : ""}
-                    onClick={() => setExploded(true)}
+                    onClick={() => { setTaken(true); setExploded(true); }}
                     aria-pressed={exploded}
                   >
                     DISASSEMBLE

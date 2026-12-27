@@ -1,0 +1,6 @@
+/* Cuatro garras que abren la pantalla. Se ven aunque el resto de la página esté quieto: solo aparecen si alguien pide la animación. */
+.heroes-slash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 22px #ffd88acc)}.heroes-slash.slash-left{transform:scaleX(-1)}
+.heroes-slash g{clip-path:inset(0 0 100% 0);animation:heroes-claw .22s cubic-bezier(.5,0,.2,1) calc(var(--i)*32ms) forwards,heroes-heal 1.15s ease-in 1.05s forwards;transform-box:fill-box;transform-origin:center}
+.slash-open{fill:url(#slash-light)}.slash-edge{fill:none;stroke:#0d0713;stroke-width:9;stroke-linejoin:round;opacity:.75}
+@keyframes heroes-claw{to{clip-path:inset(0 0 0 0)}}@keyframes heroes-heal{to{opacity:0;transform:scaleX(.05)}}
+.heroes-slash.heroes-slash.heroes-slash g{animation:heroes-claw .22s cubic-bezier(.5,0,.2,1) calc(var(--i)*32ms) forwards,heroes-heal 1.15s ease-in 1.05s forwards!important}
