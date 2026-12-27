@@ -31,8 +31,16 @@ function createPool() {
   });
 }
 
-export const db = globalForPg.nikolasPgPool ?? createPool();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPg.nikolasPgPool = db;
+function getPool() {
+  return (globalForPg.nikolasPgPool ??= createPool());
 }
+
+// La conexión se crea en la primera consulta, no al importar el archivo. Así el
+// portafolio compila y se publica aunque el CRM todavía no tenga base de datos.
+export const db = new Proxy({} as Pool, {
+  get(_, key) {
+    const pool = getPool();
+    const value = Reflect.get(pool, key, pool);
+    return typeof value === "function" ? value.bind(pool) : value;
+  },
+});
