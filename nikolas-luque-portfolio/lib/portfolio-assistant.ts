@@ -7,7 +7,7 @@ export const portfolioContact = {
 } as const;
 
 export type StackId = "web" | "backend" | "android" | "datos" | "flujo" | "herramientas";
-export type SectionId = "inicio" | "sobre-mi" | "capacidades" | "stack" | "valor-diferencial" | "contacto";
+export type SectionId = "inicio" | "sobre-mi" | "trabajos" | "capacidades" | "stack" | "valor-diferencial" | "contacto";
 export type PortfolioAction =
   | { type: "navigate"; target: SectionId; label: string }
   | { type: "stack"; target: StackId; label: string }
@@ -69,6 +69,10 @@ function parsePart(raw: string): AssistantPlan {
   if (/\b(contacto|contactar|correo|email|telefono|numero|celular)\b/.test(text)) {
     if (wantsNavigation) return action({ type: "navigate", target: "contacto", label: "Ver contacto" });
     return answer(`Puedes escribirle a ${portfolioContact.email} o llamarlo al ${portfolioContact.phone}. También tiene enlaces directos a WhatsApp, GitHub y LinkedIn.`);
+  }
+  if (/\b(trabajos|proyectos|ampara|agroconecta|teckey|nova tech)\b/.test(text)) {
+    if (wantsNavigation) return action({ type: "navigate", target: "trabajos", label: "Ver trabajos" });
+    return answer("Puedes ver AMPARA, AgroConecta PRO, TECKEY, NOVA TECH y este portafolio. Cada uno tiene una vista previa y explica cómo se hizo.");
   }
   const matched = aliases.filter(item => item.pattern.test(text));
   if (matched.length) {

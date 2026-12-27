@@ -11,6 +11,8 @@ import { PortfolioDetails, type DetailId } from "@/components/portfolio/details"
 import { MaterialMotion } from "@/components/portfolio/material-motion";
 import { SpatialExperience } from "@/components/portfolio/spatial-experience";
 import WelcomeHero from "@/components/WelcomeHero"; // + NUEVO
+import { PortfolioWorks } from "@/components/portfolio/works";
+import { PortfolioHeroes } from "@/components/portfolio/heroes";
 import type { SectionId, StackId } from "@/lib/portfolio-assistant";
 
 function Github({size=20}:{size?:number}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.5-6-3m12 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19 4.77 5.07 5.07 0 0 0 18.91 1S17.73.65 15 2.48a13.38 13.38 0 0 0-7 0C5.27.65 4.09 1 4.09 1A5.07 5.07 0 0 0 4 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 8 18.13V22"/></svg>;}
@@ -21,10 +23,11 @@ const linkedin = "https://www.linkedin.com/in/nikolas-r%C3%ADos-luque-510a641a2/
 const whatsapp = "https://wa.me/51974988237?text=Hola%20Nikolas%2C%20me%20gustar%C3%ADa%20conversar%20contigo%20sobre%20una%20oportunidad.";
 const nav = [
   {label:"Sobre mí",href:"#sobre-mi",external:false},
+  {label:"Trabajos",href:"#trabajos",external:false},
   {label:"Capacidades",href:"#capacidades",external:false},
   {label:"Mi stack",href:"#stack",external:false},
   {label:"Business Solutions",href:"/business",external:false},
-  {label:"Iron Man",href:"https://jarvis-armor-lab-david.driosluque.chatgpt.site",external:true}
+  {label:"Armor Lab",href:"/iron-man",external:false}
 ];
 const stacks = [
   {id:"web", label:"Frontend", icon:Code2, title:"Interfaces claras, desde la base.", description:"Construyo interfaces web con HTML5, CSS3, JavaScript y React. Organizo el contenido, el diseño y la interacción para que cada pantalla sea fácil de entender y usar.", tools:[{name:"HTML5",sub:"Estructura web",mark:"H5",color:"#efa892"},{name:"CSS3",sub:"Diseño y adaptación",mark:"C3",color:"#91c5e2"},{name:"JavaScript",sub:"Interactividad",mark:"JS",color:"#e7d77d"},{name:"React",sub:"Interfaces por componentes",mark:"R",color:"#91d5eb"}]},
@@ -121,13 +124,20 @@ export default function Home() {
       </section>
       <div className="ticker" aria-label="Desarrollo web, Android, datos y visión de negocio"><div className="ticker-track" aria-hidden="true">{[0,1].map(n=><div className="ticker-group" key={n}><span>DESARROLLO WEB</span><i>✳</i><span>ANDROID</span><i>✳</i><span>DATOS CON SENTIDO</span><i>✳</i><span>VISIÓN DE NEGOCIO</span><i>✳</i></div>)}</div></div>
 
+      <PortfolioHeroes/>
+
       <section id="sobre-mi" className="about-section page-width section-space" data-scene="about">
         <div className="about-main reveal"><SectionLabel number="01">MÁS ALLÁ DEL CÓDIGO</SectionLabel><h2>Pienso en personas.<br/>Construyo con<br/><em>tecnología.</em></h2><div className="about-columns"><p>Soy Nikolas, estudiante de Diseño y Desarrollo de Software en Arequipa. Me interesa entender un problema, darle estructura y convertirlo en una experiencia útil.</p><p>Además de programar, trabajo con marketing digital, ventas y emprendimientos. Esa experiencia me ayuda a entender a un cliente, el trabajo de un equipo y las necesidades de un negocio.</p></div><a className="text-link" href={linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={18}/> Conóceme en LinkedIn</a></div>
         <div className="mind-card depth-card reveal"><img src="/spatial/chrome-mind.png" alt="Escultura digital de un rostro de cristal y metal" width="736" height="736" loading="lazy"/><div className="mind-card-shade"/><span className="mind-card-index">INTELIGENCIA × CREATIVIDAD</span><div className="mind-card-copy"><span>Un poco más sobre mí.</span><h3>Una conversación.<br/>Muchas posibilidades.</h3><Button className="mind-launch" onClick={()=>setJarvisOpen(true)}><AudioLines size={18}/> Hablar con J.A.R.V.I.S.</Button></div></div>
       </section>
 
+      <section id="trabajos" className="works-section page-width section-space" data-scene="works">
+        <div className="section-heading reveal"><div><SectionLabel number="02">MIS TRABAJOS</SectionLabel><h2>Míralos por dentro.<br/>Así los <em>construí.</em></h2></div><p>Cada proyecto tiene su vista previa.<br/>Ábrelo para ver mi parte y cómo lo hice.</p></div>
+        <PortfolioWorks onJarvis={()=>setJarvisOpen(true)}/>
+      </section>
+
       <section id="capacidades" className="capabilities-section section-space" data-scene="capabilities"><div className="page-width">
-        <div className="section-heading reveal"><div><SectionLabel number="02">LO QUE PUEDO APORTAR</SectionLabel><h2>Ideas que toman<br/><em>otra dimensión.</em></h2></div><p>Del primer boceto a la lógica que lo sostiene.<br/>Cada pieza tiene un propósito.</p></div>
+        <div className="section-heading reveal"><div><SectionLabel number="03">LO QUE PUEDO APORTAR</SectionLabel><h2>Ideas que toman<br/><em>otra dimensión.</em></h2></div><p>Del primer boceto a la lógica que lo sostiene.<br/>Cada pieza tiene un propósito.</p></div>
         <div className="capability-grid">
           <article className="capability-card card-web reveal"><div className="card-top"><span>01 / WEB & BACKEND</span><Code2 size={22}/></div><div className="capability-art"><img src="/spatial/glass-systems.png" alt="Carpetas de cristal sobre una plataforma tridimensional" width="736" height="736" loading="lazy"/></div><div className="capability-copy"><h3>Sistemas que<br/>conectan las piezas.</h3><p>Frontend con React, backend con Django o Laravel e integración de información mediante APIs REST.</p><div className="card-tags"><span>React</span><span>Django</span><span>Laravel</span></div><Button variant="ghost" className="card-link capability-detail-button" onClick={()=>setDetail("web")}>Explorar desarrollo web <Braces size={18}/></Button></div></article>
           <article className="capability-card card-mobile reveal"><div className="card-top"><span>02 / ANDROID</span><Smartphone size={22}/></div><div className="android-visual" aria-hidden="true"><div className="android-symbol"><Smartphone size={66} strokeWidth={1.2}/></div><div className="compose-code"><span>@Composable</span><code>fun Idea() {'{'}<br/>&nbsp; Experiencia()<br/>{'}'}</code></div><span className="android-label">KOTLIN + COMPOSE</span></div><div className="capability-copy"><h3>Tu idea.<br/>Siempre a mano.</h3><p>Interfaces Android con Kotlin y Jetpack Compose, pensadas desde la interacción y la gestión de estados.</p><div className="card-tags"><span>Kotlin</span><span>Jetpack Compose</span></div><Button variant="ghost" className="card-link capability-detail-button" onClick={()=>setDetail("android")}>Explorar desarrollo Android <Smartphone size={18}/></Button></div></article>
@@ -136,7 +146,7 @@ export default function Home() {
       </div></section>
 
       <section id="stack" className="stack-section page-width section-space" data-scene="stack">
-        <div className="section-heading reveal"><div><SectionLabel number="03">MI CAJA DE HERRAMIENTAS</SectionLabel><h2>Un universo<br/>en <em>construcción.</em></h2></div><p>Elijo la herramienta según el problema.<br/>Y sigo aprendiendo con cada reto.</p></div>
+        <div className="section-heading reveal"><div><SectionLabel number="04">MI CAJA DE HERRAMIENTAS</SectionLabel><h2>Un universo<br/>en <em>construcción.</em></h2></div><p>Elijo la herramienta según el problema.<br/>Y sigo aprendiendo con cada reto.</p></div>
         <Tabs value={activeStack} onValueChange={setActiveStack} className="stack-tabs reveal"><TabsList className="stack-tab-list" aria-label="Áreas de tecnología"><span className="stack-active-pill" aria-hidden="true"/>{stacks.map(s=><TabsTrigger key={s.id} value={s.id} className="stack-trigger"><s.icon size={18}/>{s.label}</TabsTrigger>)}</TabsList>
           {stacks.map((s,i)=><TabsContent key={s.id} value={s.id} className="stack-content"><div className="stack-intro"><span className="stack-number">{String(i+1).padStart(2,"0")} <span>/ 06</span></span><h3>{s.title}</h3><p>{s.description}</p><span className="stack-terminal"><Terminal size={16}/> Siempre hay algo nuevo por aprender.</span></div><div className="tools-grid">{s.tools.map((t,index)=><div key={t.name} className="tool-tile" style={{"--tile-delay":`${index*45}ms`} as CSSProperties}><span className="tool-mark" style={{"--tool-color":t.color} as CSSProperties}>{t.mark}</span><span><strong>{t.name}</strong><small>{t.sub}</small></span></div>)}</div></TabsContent>)}
         </Tabs>
@@ -144,12 +154,12 @@ export default function Home() {
       </section>
 
       <section id="valor-diferencial" className="perspective-section section-space" data-scene="perspective"><div className="page-width perspective-layout">
-        <div className="perspective-main reveal"><SectionLabel number="04">MI VALOR DIFERENCIAL</SectionLabel><h2>Desarrollo software.<br/>Entiendo<br/><em>el negocio.</em></h2><p>Combino formación técnica con experiencia en marketing digital, ventas y emprendimientos. Conecto lo que una empresa necesita con interfaces, procesos y datos que tienen una utilidad concreta.</p><a className="text-link" href={github} target="_blank" rel="noopener noreferrer"><Github size={19}/> Explora mi código en GitHub</a></div>
+        <div className="perspective-main reveal"><SectionLabel number="05">MI VALOR DIFERENCIAL</SectionLabel><h2>Desarrollo software.<br/>Entiendo<br/><em>el negocio.</em></h2><p>Combino formación técnica con experiencia en marketing digital, ventas y emprendimientos. Conecto lo que una empresa necesita con interfaces, procesos y datos que tienen una utilidad concreta.</p><a className="text-link" href={github} target="_blank" rel="noopener noreferrer"><Github size={19}/> Explora mi código en GitHub</a></div>
         <div className="perspective-list"><article className="depth-card reveal"><span>01</span><div><h3>Pienso en el cliente.</h3><p>Mi experiencia en marketing me lleva a cuidar la claridad de cada interfaz y el camino entre una visita, una consulta y una venta.</p></div><MousePointer2 size={24}/></article><article className="depth-card reveal"><span>02</span><div><h3>Entiendo la operación.</h3><p>Conozco el día a día de un emprendimiento: atender consultas, dar seguimiento y organizar información. Eso guía qué conviene simplificar.</p></div><Layers size={24}/></article><article className="depth-card reveal"><span>03</span><div><h3>Conecto las piezas.</h3><p>Reúno desarrollo web, datos y comunicación visual para mantener coherencia entre cómo se ve una solución y cómo funciona.</p></div><GitBranch size={24}/></article></div>
       </div></section>
 
       <section id="contacto" className="contact-section section-space" data-scene="contact"><div className="page-width contact-inner">
-        <SectionLabel number="05">EL SIGUIENTE PASO</SectionLabel><div className="contact-heading reveal"><h2>Las buenas ideas<br/>empiezan con una<br/><em>conversación.</em></h2><a className="contact-circle" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Conversar con Nikolas por WhatsApp"><MessageCircle strokeWidth={1.2}/><span>HABLEMOS</span></a></div>
+        <SectionLabel number="06">EL SIGUIENTE PASO</SectionLabel><div className="contact-heading reveal"><h2>Las buenas ideas<br/>empiezan con una<br/><em>conversación.</em></h2><a className="contact-circle" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Conversar con Nikolas por WhatsApp"><MessageCircle strokeWidth={1.2}/><span>HABLEMOS</span></a></div>
         <div className="contact-bottom reveal"><p>¿Una oportunidad en tu equipo o un proyecto en mente?<br/>Me gustaría saber más.</p><div className="contact-buttons"><a className="button button-lime" href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={19}/> Escríbeme por WhatsApp</a><a href="mailto:driosluque@gmail.com" className="button button-outline"><Mail size={18}/> Enviar un correo</a></div></div>
         <div className="contact-details"><div><span>CORREO</span><div><a href="mailto:driosluque@gmail.com">driosluque@gmail.com</a><button onClick={copyEmail} aria-label="Copiar dirección de correo">{copyStatus==="Correo copiado"?<Check size={17}/>:<Copy size={17}/>}</button></div><span className="copy-message" role="status">{copyStatus}</span></div><div><span>TELÉFONO</span><a href="tel:+51974988237">+51 974 988 237</a></div><div><span>ENCUÉNTRAME EN</span><div className="social-text"><a href={github} target="_blank" rel="noopener noreferrer"><Github size={17}/> GitHub</a><a href={linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={17}/> LinkedIn</a></div></div></div>
       </div></section>
