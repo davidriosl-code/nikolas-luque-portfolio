@@ -38,7 +38,7 @@ export function PortfolioHeroes() {
       if (event === "enter") {
         setProgress(null); setText(value => value + 1); clearTimeout(timer);
         // En computadora el desfile sigue solo hasta que alguien elige; en el celular no gasta datos sin permiso.
-        if (!light && !still()) { const next = (shown.current + 1) % heroes.length; void stage.current?.load(heroes[next].id).catch(() => null); timer = window.setTimeout(() => { if (visible && !touched.current && !document.hidden) pick(next); }, id === "mark85" || id === "classic" ? 11500 : id === "wukong" ? 9500 : 8500); }
+        if (!light && !still()) { const next = (shown.current + 1) % heroes.length; void stage.current?.load(heroes[next].id).catch(() => null); timer = window.setTimeout(() => { if (visible && !touched.current && !document.hidden) pick(next); }, id === "mark85" || id === "classic" ? 11500 : id === "wukong" ? 14500 : 9500); }
       }
       if (event === "impact") setHit(value => value + 1);
       if (event === "slash-right" || event === "slash-left") { setSlash({ side: event === "slash-right" ? "right" : "left", key: performance.now() }); setHit(value => value + 1); }
@@ -77,7 +77,7 @@ export function PortfolioHeroes() {
     <div className={`heroes-window ${hit ? `hit-${hit % 2}` : ""}`}>
       <div className="heroes-sky" key={hero.id} aria-hidden="true"/><div className="heroes-haze" aria-hidden="true"/>
       <canvas ref={canvas} aria-hidden="true"/>
-      <button type="button" className="heroes-touch" onClick={() => { if (quiet) { play(); return; } touched.current = true; stage.current?.somersault(); }} aria-label={selected === 0 ? "Hacer que Sun Wukong dé una voltereta en su nube" : `Repetir la entrada de ${hero.name}`}/>
+      <button type="button" className="heroes-touch" onClick={() => { if (quiet) { play(); return; } touched.current = true; stage.current?.replay(); }} aria-label={`Repetir la entrada de ${hero.name}`}/>
       {slash && <ClawSlash key={slash.key} side={slash.side}/>}
       <div className="heroes-copy" key={`${hero.id}-${text}`}>
         <h2 id="heroes-title">{hero.title[0]}<br/><em>{hero.title[1]}</em></h2>

@@ -70,11 +70,11 @@ export class Aura {
     const near = (r: number) => (Math.random() - 0.5) * r;
     if (active) {
       if (id === "wukong") {
-        for (let i = this.many("viento", 26, delta); i > 0; i--) if (at("Pelvis")) this.glow.add(LOOKS.gold, this.a.add(this.b.set(near(2.8), near(2.6) - 0.1, near(1.8))), -0.5 + near(0.5), 0.2 + near(0.3), near(0.4), 1.6);
+        for (let i = this.many("viento", frame < 120 ? 24 : 6, delta); i > 0; i--) if (at("Pelvis")) this.glow.add(LOOKS.gold, this.a.add(this.b.set(near(2.8), near(2.6) - 0.1, near(1.8))), -0.5 + near(0.5), 0.2 + near(0.3), near(0.4), 1.6);
         for (const reach of [1.42, -1.25]) sweep(`baston${reach}`, "Baston", 0.07, p => { this.glow.add(LOOKS.staff, p, 0, 0, 0, 0.5); if (Math.random() < 0.3) this.glow.add(LOOKS.gold, p, near(0.9), near(0.9), near(0.9), 0.8); }, reach);
       }
       if (id === "killmonger") {
-        for (const [side, from, to] of [["R", 33, 44], ["L", 49, 60]] as const) if (frame > from && frame < to) sweep(`garra${side}`, `Fingers_${side}`, 0.05, p => { this.glow.add(LOOKS.claw, p, 0, 0, 0, 0.45); for (let i = 0; i < 2; i++) this.glow.add(LOOKS.spark, p, near(3.4), Math.random() * 2.6, 0.8 + near(3), 0.7); }); else this.last.delete(`garra${side}`);
+        for (const [side, from, to] of [["R", 55, 66], ["L", 81, 92]] as const) if (frame > from && frame < to) sweep(`garra${side}`, `Fingers_${side}`, 0.05, p => { this.glow.add(LOOKS.claw, p, 0, 0, 0, 0.45); for (let i = 0; i < 2; i++) this.glow.add(LOOKS.spark, p, near(3.4), Math.random() * 2.6, 0.8 + near(3), 0.7); }); else this.last.delete(`garra${side}`);
         for (let i = this.many("oro", 9, delta); i > 0; i--) if (at("Chest")) this.glow.add(LOOKS.gold, this.a.add(this.b.set(near(0.9), near(1.6) - 0.3, near(0.7))), near(0.2), 0.25, near(0.2), 1.4, 0.7);
       }
       if (id === "panther") {
