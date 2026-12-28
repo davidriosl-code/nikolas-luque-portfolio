@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit --incremental false",
-    "test": "node scripts/test-portfolio-assistant.mjs && node scripts/test-jarvis.mjs && node scripts/test-jarvis-ai.mjs && node scripts/test-jarvis-nvidia.mjs && node scripts/test-local-access.mjs",
+    "test": "node scripts/test-portfolio-assistant.mjs && node scripts/test-jarvis.mjs && node scripts/test-jarvis-ai.mjs && node scripts/test-jarvis-nvidia.mjs && node scripts/test-local-access.mjs && node scripts/test-jarvis-speech.mjs",
     "check:secrets": "node scripts/check-public-source.mjs"
   },
   "dependencies": {

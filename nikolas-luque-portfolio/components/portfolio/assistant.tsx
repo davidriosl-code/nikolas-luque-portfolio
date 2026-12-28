@@ -45,7 +45,7 @@ export function PortfolioAssistant({open,onOpenChange,onNavigate,onStack}:{open:
   const [aiConfig,setAiConfig]=useState<AIConfiguration|null>(null);
   const [useAI,setUseAI]=useState(true);
   const [useWeb,setUseWeb]=useState(true);
-  const [messages,setMessages]=useState<Message[]>([{id:0,role:"assistant",text:"A tu servicio. Escribe o dicta una solicitud: programación, ideas, textos, investigación o una acción de la consola. El estado de la IA aparece a la izquierda. Las cuentas privadas se vinculan por separado. Los hologramas no hacen papeleo."}]);
+  const [messages,setMessages]=useState<Message[]>([{id:0,role:"assistant",text:"A su servicio. Escriba o dicte una solicitud: programación, ideas, textos, investigación o una acción de la consola. El estado de la IA aparece a la izquierda. Las cuentas privadas se vinculan por separado. Los hologramas no hacen papeleo."}]);
   const [timer,setTimer]=useState<TimerState>(emptyTimer);
   const [stopwatch,setStopwatch]=useState<StopwatchState>({running:false,started:0,elapsed:0});
   const timerRef=useRef(timer),stopwatchRef=useRef(stopwatch);
@@ -207,7 +207,7 @@ export function PortfolioAssistant({open,onOpenChange,onNavigate,onStack}:{open:
       if(mounted.current){append({role:"assistant",text:reply,results,target,connections:aiAnswer?false:plan.connections,model:aiAnswer?.model,modelLabel:aiAnswer?.modelLabel,sources:aiAnswer?.sources});setBusy(false);setActiveStep("");}
       busyRef.current=false;requestRef.current=null;
     }
-    if(epoch===runEpoch.current&&mounted.current){const reportText=results.map(result=>result.note).join(" ");voice.finish((reply+" "+reportText).slice(0,1400));}
+    if(epoch===runEpoch.current&&mounted.current){const reportText=results.map(result=>result.note).join(" ");voice.finish(`${reply}\n${reportText}`.slice(0,2400));}
   }
   runRef.current=run;
 
