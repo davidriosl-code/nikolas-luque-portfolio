@@ -2,6 +2,7 @@ import BusinessLeadForm from "./BusinessLeadForm";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Bot, BriefcaseBusiness, ChartNoAxesCombined, DatabaseZap, Layers3, MessageCircle, Workflow } from "lucide-react";
 import type { Metadata } from "next";
+import { services } from "@/lib/services";
 import styles from "./business.module.css";
 import BusinessFooter from "./BusinessFooter";
 import BusinessExperience from "./BusinessExperience";
@@ -11,11 +12,8 @@ export const metadata: Metadata = {
   description: "CRMs, sistemas en Notion y automatizaciones para negocios. Soluciones diseñadas por Nikolas Luque.",
 };
 
-const offers = [
-  { icon: BriefcaseBusiness, label: "CRM PERSONALIZADO", name: "CRM para negocios", price: "Desde S/399", description: "Organiza clientes, oportunidades comerciales, tareas y seguimiento de ventas en un solo lugar.", features: ["Pipeline comercial", "Seguimiento de clientes", "Panel de indicadores"] },
-  { icon: Layers3, label: "NOTION WORKSPACE", name: "Plantillas Notion", price: "Desde S/49", description: "Espacios de trabajo reutilizables para administrar finanzas, operaciones y productividad.", features: ["Panel financiero", "Gestión de proyectos", "Documentación y guías"] },
-  { icon: Workflow, label: "AUTOMATION SYSTEMS", name: "Automatizaciones", price: "Desde S/899", description: "Conecta herramientas y reduce tareas manuales con flujos diseñados a medida.", features: ["Integraciones mediante API", "Alertas y seguimiento", "Procesos automatizados"] },
-];
+const icons = { crm: BriefcaseBusiness, notion: Layers3, automation: Workflow };
+const offers = (["crm", "notion", "automation"] as const).map(id => ({ icon: icons[id], ...services.find(service => service.id === id)! }));
 
 const whatsapp = (service: string) => `https://wa.me/51974988237?text=${encodeURIComponent(`Hola Nikolas, quiero solicitar información sobre ${service}.`)}`;
 
@@ -65,7 +63,6 @@ export default function BusinessPage() {
           <div className={styles.cinematicShade} />
           <div className={styles.cinematicCopy}><span className={styles.kicker}>MOTION / EXPERIENCE</span><h2>El futuro se siente.</h2><p>Interfaces que reaccionan, datos que fluyen y tecnología que se adapta a ti.</p></div>
         </div>
-        <p className={styles.cinematicNote}>La pieza audiovisual se reproducirá cuando copies el video de referencia a public/business/cinematic-reference.mp4.</p>
       </section>
       <section id="proceso" className={styles.process}>
         <div><span className={styles.kicker}>02 / CÓMO TRABAJAMOS</span><h2>De la idea al sistema.</h2><p>Una implementación clara, sin complicaciones innecesarias.</p></div>

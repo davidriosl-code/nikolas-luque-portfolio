@@ -12,6 +12,7 @@ import { MaterialMotion } from "@/components/portfolio/material-motion";
 import { SpatialExperience } from "@/components/portfolio/spatial-experience";
 import WelcomeHero from "@/components/WelcomeHero"; // + NUEVO
 import { PortfolioWorks } from "@/components/portfolio/works";
+import { PortfolioServices } from "@/components/portfolio/services";
 import { PortfolioHeroes } from "@/components/portfolio/heroes";
 import type { SectionId, StackId } from "@/lib/portfolio-assistant";
 
@@ -20,10 +21,11 @@ function Linkedin({size=20}:{size?:number}){return <svg width={size} height={siz
 
 const github = "https://github.com/davidriosl-code";
 const linkedin = "https://www.linkedin.com/in/nikolas-r%C3%ADos-luque-510a641a2/";
-const whatsapp = "https://wa.me/51974988237?text=Hola%20Nikolas%2C%20me%20gustar%C3%ADa%20conversar%20contigo%20sobre%20una%20oportunidad.";
+const whatsapp = "https://wa.me/51974988237?text=Hola%20Nikolas%2C%20quiero%20conversar%20contigo%20sobre%20un%20proyecto%20para%20mi%20negocio.";
 const nav = [
   {label:"Sobre mí",href:"#sobre-mi",external:false},
   {label:"Trabajos",href:"#trabajos",external:false},
+  {label:"Servicios",href:"#servicios",external:false},
   {label:"Capacidades",href:"#capacidades",external:false},
   {label:"Mi stack",href:"#stack",external:false},
   {label:"Business Solutions",href:"/business",external:false},
@@ -72,6 +74,9 @@ export default function Home() {
     const still=matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.motionPaused==="true";
     document.getElementById(target)?.scrollIntoView({behavior:still?"instant":"smooth",block:"start"});
   },[]);
+  // Un enlace como /#servicios abre directamente esa sección, sin la bienvenida
+  const enterAt=useCallback((id:string)=>{setEntered(true);history.replaceState(null,"",`#${id}`);setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"instant",block:"start"}),60);},[]);
+  useEffect(()=>{const id=location.hash.slice(1);if(!id||!document.getElementById(id)?.closest("#contenido"))return;const timer=setTimeout(()=>enterAt(id),0);return()=>clearTimeout(timer);},[enterAt]);
   const showStack=useCallback((target:StackId)=>{setActiveStack(target);navigate("stack");},[navigate]);
   async function copyEmail(){
     try{await navigator.clipboard.writeText("driosluque@gmail.com");setCopyStatus("Correo copiado");}
@@ -81,7 +86,7 @@ export default function Home() {
   }
   return <>
     {/* + NUEVO: vista inicial de bienvenida; al pulsar entra al portafolio y abre J.A.R.V.I.S. */}
-    {!entered&&<WelcomeHero onEnterJarvis={()=>{setEntered(true);setJarvisOpen(true);}}/>}
+    {!entered&&<WelcomeHero onEnterJarvis={()=>{setEntered(true);setJarvisOpen(true);}} onEnterSection={enterAt}/>}
     <SpatialExperience/><MaterialMotion/>
     <a href="#contenido" className="skip-link">Saltar al contenido</a>
     <div className="scroll-progress" ref={progressRef}/>
@@ -136,8 +141,13 @@ export default function Home() {
         <PortfolioWorks onJarvis={()=>setJarvisOpen(true)}/>
       </section>
 
+      <section id="servicios" className="services-section page-width section-space" data-scene="works">
+        <div className="section-heading reveal"><div><SectionLabel number="03">SERVICIOS Y PRECIOS</SectionLabel><h2>Lo que puedo<br/>hacer por <em>tu negocio.</em></h2></div><p>Elige lo que necesitas y escríbeme.<br/>Te respondo con una propuesta clara.</p></div>
+        <PortfolioServices/>
+      </section>
+
       <section id="capacidades" className="capabilities-section section-space" data-scene="capabilities"><div className="page-width">
-        <div className="section-heading reveal"><div><SectionLabel number="03">LO QUE PUEDO APORTAR</SectionLabel><h2>Ideas que toman<br/><em>otra dimensión.</em></h2></div><p>Del primer boceto a la lógica que lo sostiene.<br/>Cada pieza tiene un propósito.</p></div>
+        <div className="section-heading reveal"><div><SectionLabel number="04">LO QUE PUEDO APORTAR</SectionLabel><h2>Ideas que toman<br/><em>otra dimensión.</em></h2></div><p>Del primer boceto a la lógica que lo sostiene.<br/>Cada pieza tiene un propósito.</p></div>
         <div className="capability-grid">
           <article className="capability-card card-web reveal"><div className="card-top"><span>01 / WEB & BACKEND</span><Code2 size={22}/></div><div className="capability-art"><img src="/spatial/glass-systems.png" alt="Carpetas de cristal sobre una plataforma tridimensional" width="736" height="736" loading="lazy"/></div><div className="capability-copy"><h3>Sistemas que<br/>conectan las piezas.</h3><p>Frontend con React, backend con Django o Laravel e integración de información mediante APIs REST.</p><div className="card-tags"><span>React</span><span>Django</span><span>Laravel</span></div><Button variant="ghost" className="card-link capability-detail-button" onClick={()=>setDetail("web")}>Explorar desarrollo web <Braces size={18}/></Button></div></article>
           <article className="capability-card card-mobile reveal"><div className="card-top"><span>02 / ANDROID</span><Smartphone size={22}/></div><div className="android-visual" aria-hidden="true"><div className="android-symbol"><Smartphone size={66} strokeWidth={1.2}/></div><div className="compose-code"><span>@Composable</span><code>fun Idea() {'{'}<br/>&nbsp; Experiencia()<br/>{'}'}</code></div><span className="android-label">KOTLIN + COMPOSE</span></div><div className="capability-copy"><h3>Tu idea.<br/>Siempre a mano.</h3><p>Interfaces Android con Kotlin y Jetpack Compose, pensadas desde la interacción y la gestión de estados.</p><div className="card-tags"><span>Kotlin</span><span>Jetpack Compose</span></div><Button variant="ghost" className="card-link capability-detail-button" onClick={()=>setDetail("android")}>Explorar desarrollo Android <Smartphone size={18}/></Button></div></article>
@@ -146,7 +156,7 @@ export default function Home() {
       </div></section>
 
       <section id="stack" className="stack-section page-width section-space" data-scene="stack">
-        <div className="section-heading reveal"><div><SectionLabel number="04">MI CAJA DE HERRAMIENTAS</SectionLabel><h2>Un universo<br/>en <em>construcción.</em></h2></div><p>Elijo la herramienta según el problema.<br/>Y sigo aprendiendo con cada reto.</p></div>
+        <div className="section-heading reveal"><div><SectionLabel number="05">MI CAJA DE HERRAMIENTAS</SectionLabel><h2>Un universo<br/>en <em>construcción.</em></h2></div><p>Elijo la herramienta según el problema.<br/>Y sigo aprendiendo con cada reto.</p></div>
         <Tabs value={activeStack} onValueChange={setActiveStack} className="stack-tabs reveal"><TabsList className="stack-tab-list" aria-label="Áreas de tecnología"><span className="stack-active-pill" aria-hidden="true"/>{stacks.map(s=><TabsTrigger key={s.id} value={s.id} className="stack-trigger"><s.icon size={18}/>{s.label}</TabsTrigger>)}</TabsList>
           {stacks.map((s,i)=><TabsContent key={s.id} value={s.id} className="stack-content"><div className="stack-intro"><span className="stack-number">{String(i+1).padStart(2,"0")} <span>/ 06</span></span><h3>{s.title}</h3><p>{s.description}</p><span className="stack-terminal"><Terminal size={16}/> Siempre hay algo nuevo por aprender.</span></div><div className="tools-grid">{s.tools.map((t,index)=><div key={t.name} className="tool-tile" style={{"--tile-delay":`${index*45}ms`} as CSSProperties}><span className="tool-mark" style={{"--tool-color":t.color} as CSSProperties}>{t.mark}</span><span><strong>{t.name}</strong><small>{t.sub}</small></span></div>)}</div></TabsContent>)}
         </Tabs>
@@ -154,13 +164,13 @@ export default function Home() {
       </section>
 
       <section id="valor-diferencial" className="perspective-section section-space" data-scene="perspective"><div className="page-width perspective-layout">
-        <div className="perspective-main reveal"><SectionLabel number="05">MI VALOR DIFERENCIAL</SectionLabel><h2>Desarrollo software.<br/>Entiendo<br/><em>el negocio.</em></h2><p>Combino formación técnica con experiencia en marketing digital, ventas y emprendimientos. Conecto lo que una empresa necesita con interfaces, procesos y datos que tienen una utilidad concreta.</p><a className="text-link" href={github} target="_blank" rel="noopener noreferrer"><Github size={19}/> Explora mi código en GitHub</a></div>
+        <div className="perspective-main reveal"><SectionLabel number="06">MI VALOR DIFERENCIAL</SectionLabel><h2>Desarrollo software.<br/>Entiendo<br/><em>el negocio.</em></h2><p>Combino formación técnica con experiencia en marketing digital, ventas y emprendimientos. Conecto lo que una empresa necesita con interfaces, procesos y datos que tienen una utilidad concreta.</p><a className="text-link" href={github} target="_blank" rel="noopener noreferrer"><Github size={19}/> Explora mi código en GitHub</a></div>
         <div className="perspective-list"><article className="depth-card reveal"><span>01</span><div><h3>Pienso en el cliente.</h3><p>Mi experiencia en marketing me lleva a cuidar la claridad de cada interfaz y el camino entre una visita, una consulta y una venta.</p></div><MousePointer2 size={24}/></article><article className="depth-card reveal"><span>02</span><div><h3>Entiendo la operación.</h3><p>Conozco el día a día de un emprendimiento: atender consultas, dar seguimiento y organizar información. Eso guía qué conviene simplificar.</p></div><Layers size={24}/></article><article className="depth-card reveal"><span>03</span><div><h3>Conecto las piezas.</h3><p>Reúno desarrollo web, datos y comunicación visual para mantener coherencia entre cómo se ve una solución y cómo funciona.</p></div><GitBranch size={24}/></article></div>
       </div></section>
 
       <section id="contacto" className="contact-section section-space" data-scene="contact"><div className="page-width contact-inner">
-        <SectionLabel number="06">EL SIGUIENTE PASO</SectionLabel><div className="contact-heading reveal"><h2>Las buenas ideas<br/>empiezan con una<br/><em>conversación.</em></h2><a className="contact-circle" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Conversar con Nikolas por WhatsApp"><MessageCircle strokeWidth={1.2}/><span>HABLEMOS</span></a></div>
-        <div className="contact-bottom reveal"><p>¿Una oportunidad en tu equipo o un proyecto en mente?<br/>Me gustaría saber más.</p><div className="contact-buttons"><a className="button button-lime" href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={19}/> Escríbeme por WhatsApp</a><a href="mailto:driosluque@gmail.com" className="button button-outline"><Mail size={18}/> Enviar un correo</a></div></div>
+        <SectionLabel number="07">EL SIGUIENTE PASO</SectionLabel><div className="contact-heading reveal"><h2>Las buenas ideas<br/>empiezan con una<br/><em>conversación.</em></h2><a className="contact-circle" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Conversar con Nikolas por WhatsApp"><MessageCircle strokeWidth={1.2}/><span>HABLEMOS</span></a></div>
+        <div className="contact-bottom reveal"><p>¿Tienes un proyecto en mente o una oportunidad en tu equipo?<br/>Me gustaría saber más.</p><div className="contact-buttons"><a className="button button-lime" href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={19}/> Escríbeme por WhatsApp</a><a href="mailto:driosluque@gmail.com" className="button button-outline"><Mail size={18}/> Enviar un correo</a></div></div>
         <div className="contact-details"><div><span>CORREO</span><div><a href="mailto:driosluque@gmail.com">driosluque@gmail.com</a><button onClick={copyEmail} aria-label="Copiar dirección de correo">{copyStatus==="Correo copiado"?<Check size={17}/>:<Copy size={17}/>}</button></div><span className="copy-message" role="status">{copyStatus}</span></div><div><span>TELÉFONO</span><a href="tel:+51974988237">+51 974 988 237</a></div><div><span>ENCUÉNTRAME EN</span><div className="social-text"><a href={github} target="_blank" rel="noopener noreferrer"><Github size={17}/> GitHub</a><a href={linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={17}/> LinkedIn</a></div></div></div>
       </div></section>
     </main>

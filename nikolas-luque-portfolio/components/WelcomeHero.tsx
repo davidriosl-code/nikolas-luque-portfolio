@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./welcome-hero.css";
 
-export default function WelcomeHero({ onEnterJarvis }: { onEnterJarvis?: () => void }) {
+export default function WelcomeHero({ onEnterJarvis, onEnterSection }: { onEnterJarvis?: () => void; onEnterSection?: (id: string) => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [phase, setPhase] = useState<"anim" | "go" | "done">("anim");
   const burgerRef = useRef<HTMLButtonElement>(null);
@@ -111,6 +111,11 @@ export default function WelcomeHero({ onEnterJarvis }: { onEnterJarvis?: () => v
   return (
     <main
       className={`hero welcome-hero${phase !== "done" ? " anim" : ""}${phase === "go" ? " go" : ""}`}
+      onClick={(e) => {
+        // Los enlaces del menú entran al portafolio en su sección
+        const id = (e.target as HTMLElement).closest("a")?.getAttribute("href")?.slice(1);
+        if (id && onEnterSection) { e.preventDefault(); onEnterSection(id); }
+      }}
       onAnimationEnd={(e) => {
         // El último CTA termina la secuencia y se quitan las clases de entrada
         if (
@@ -164,10 +169,10 @@ export default function WelcomeHero({ onEnterJarvis }: { onEnterJarvis?: () => v
           />
         </a>
         <nav className="nav-links" aria-label="Principal">
-          <a href="#productos">Productos</a>
-          <a href="#precios">Precios</a>
-          <a href="#desarrolladores">Desarrolladores</a>
-          <a href="#recursos">Recursos</a>
+          <a href="#trabajos">Productos</a>
+          <a href="#servicios">Precios</a>
+          <a href="#stack">Desarrolladores</a>
+          <a href="#personajes">Recursos</a>
           <a href="#contacto">Contacto</a>
         </nav>
 
@@ -201,10 +206,10 @@ export default function WelcomeHero({ onEnterJarvis }: { onEnterJarvis?: () => v
           if ((e.target as HTMLElement).closest("a")) setMenuOpen(false);
         }}
       >
-        <a href="#productos">Productos</a>
-        <a href="#precios">Precios</a>
-        <a href="#desarrolladores">Desarrolladores</a>
-        <a href="#recursos">Recursos</a>
+        <a href="#trabajos">Productos</a>
+        <a href="#servicios">Precios</a>
+        <a href="#stack">Desarrolladores</a>
+        <a href="#personajes">Recursos</a>
         <a href="#contacto">Contacto</a>
       </nav>
 
