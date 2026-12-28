@@ -1,5 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./";
+@source "../components";
+@source "../lib";
+@source "../hooks";
 @import "tw-animate-css";
 @import "../vendor/shadcn-tailwind-4.13.0.css";
 
@@ -68,7 +72,7 @@
  --purple:#301934;--lime:#d3b9ff;--lavender:#bc9fea;--line:#58486e26;--ink:#291b36;--ink-muted:#686077;
  --font-body:'DM Sans',Arial,sans-serif;--font-heading:'Space Grotesk','DM Sans',Arial,sans-serif;
 }
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-body);font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:clip}
+*{box-sizing:border-box}html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-body);font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}a:focus-visible,button:focus-visible{outline:3px solid #a779ee;outline-offset:5px}::selection{background:#b898ed;color:#20122c}h1,h2,h3,p{margin:0}img{display:block;max-width:100%}button{font:inherit}
 .page-width{width:min(1320px,calc(100% - 112px));margin-inline:auto}.section-space{padding-block:130px}.skip-link{position:fixed;left:20px;top:-100px;z-index:100;padding:16px 22px;background:#fff;color:#301934;border-radius:12px}.skip-link:focus{top:20px}.scroll-progress{position:fixed;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,#bda3ff,#97d5ff);transform:scaleX(0);transform-origin:left;z-index:80;pointer-events:none}
 .spatial-world{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}.spatial-canvas{width:100%;height:100%;opacity:0;pointer-events:none}.spatial-canvas:not([data-ready=true]),.spatial-canvas[data-unavailable=true]{visibility:hidden}
@@ -107,3 +111,40 @@ h2{font-family:var(--font-heading);font-size:clamp(37px,4.2vw,62px);font-weight:
 html[data-motion-paused=true]{scroll-behavior:auto}html[data-motion-paused=true] *,html[data-motion-paused=true] *::before,html[data-motion-paused=true] *::after{animation:none!important;transition:none!important}html[data-motion-paused=true] .will-reveal{opacity:1;translate:0 0}html[data-motion-paused=true] [data-physics]{transform:none!important}
 
 .art-caption{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:.75rem;color:#8c8096;letter-spacing:.03em}
+
+/* Business Solutions typography and liquid glass */
+@font-face {
+  font-family: "Helvetica Regular";
+  src: url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.eot");
+  src: url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.eot?#iefix")format("embedded-opentype"),
+  url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.woff2")format("woff2"),
+  url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.woff")format("woff"),
+  url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.ttf")format("truetype"),
+  url("https://db.onlinewebfonts.com/t/a64ff11d2c24584c767f6257e880dc65.svg#Helvetica Regular")format("svg");
+}
+@theme inline { --font-sans: "Helvetica Regular", Arial, sans-serif; }
+.liquid-glass {
+ background: rgba(255, 255, 255, 0.01);
+ background-blend-mode: luminosity;
+ backdrop-filter: blur(4px);
+ -webkit-backdrop-filter: blur(4px);
+ border: none;
+ box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+ position: relative;
+ overflow: hidden;
+}
+.liquid-glass::before {
+ content: '';
+ position: absolute;
+ inset: 0;
+ border-radius: inherit;
+ padding: 1.4px;
+ background: linear-gradient(180deg,
+   rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+   rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+   rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+ -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+ -webkit-mask-composite: xor;
+ mask-composite: exclude;
+ pointer-events: none;
+}

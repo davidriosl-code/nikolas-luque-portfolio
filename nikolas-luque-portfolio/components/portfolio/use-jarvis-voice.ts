@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { pickVoice, speechChunks, textForSpeech } from "@/lib/jarvis/speech";
 
 type RecognitionEvent = { resultIndex: number; results: { length: number; [key: number]: { isFinal: boolean; [key: number]: { transcript: string } } } };
 type Recognition = {
@@ -28,6 +29,7 @@ export function useJarvisVoice({ onCommand, onWake }: { onCommand: (text: string
   const recognition = useRef<Recognition | null>(null);
   const generation = useRef(0);
   const speechGeneration = useRef(0);
+  const spoken = useRef<SpeechSynthesisUtterance[]>([]); // Chrome pierde onend si nadie guarda la frase.
   const wake = useRef(false);
   const voice = useRef(true);
   const busy = useRef(false);
@@ -48,7 +50,7 @@ export function useJarvisVoice({ onCommand, onWake }: { onCommand: (text: string
     if(alive.current) { setListening(false); setStarting(false); setPartial(""); }
   }, []);
   const stopSpeech = useCallback(() => {
-    speechGeneration.current++;
+    speechGeneration.current++;spoken.current=[];
     if(typeof window!=="undefined"&&"speechSynthesis" in window) window.speechSynthesis.cancel();
     if(alive.current) setSpeaking(false);
   }, []);
@@ -132,13 +134,19 @@ export function useJarvisVoice({ onCommand, onWake }: { onCommand: (text: string
     haltRecognition();stopSpeech();
     const complete=()=>{busy.current=false;if(alive.current)setSpeaking(false);resumeWake();};
     if(!voice.current||!("speechSynthesis" in window)||document.hidden){complete();return;}
-    const epoch=++speechGeneration.current;const utterance=new SpeechSynthesisUtterance(text.slice(0,1400));
-    utterance.lang="es-PE";utterance.rate=1.04;utterance.pitch=.9;
-    const available=window.speechSynthesis.getVoices();const selected=available.find(item=>item.lang==="es-PE")??available.find(item=>item.lang.startsWith("es"));if(selected)utterance.voice=selected;
-    utterance.onstart=()=>{if(epoch===speechGeneration.current&&alive.current){setSpeaking(true);}};
-    utterance.onend=()=>{if(epoch===speechGeneration.current)complete();};
-    utterance.onerror=()=>{if(epoch===speechGeneration.current){setNote("La respuesta está disponible por escrito; no se pudo reproducir la voz.");complete();}};
-    window.speechSynthesis.speak(utterance);
+    const epoch=++speechGeneration.current;const chunks=speechChunks(textForSpeech(text));
+    if(!chunks.length){complete();return;}
+    // Grave y pausada, como un mayordomo; si no hay voz de hombre se baja más el tono.
+    const {voice:selected,male}=pickVoice(window.speechSynthesis.getVoices());
+    chunks.forEach((chunk,index)=>{
+      const utterance=new SpeechSynthesisUtterance(chunk);
+      utterance.lang=selected?.lang??"es-PE";if(selected)utterance.voice=selected;
+      utterance.rate=.98;utterance.pitch=male?.82:.7;
+      if(index===0)utterance.onstart=()=>{if(epoch===speechGeneration.current&&alive.current)setSpeaking(true);};
+      if(index===chunks.length-1)utterance.onend=()=>{if(epoch===speechGeneration.current)complete();};
+      utterance.onerror=()=>{if(epoch!==speechGeneration.current)return;stopSpeech();setNote("La respuesta está disponible por escrito; no se pudo reproducir la voz.");complete();};
+      spoken.current.push(utterance);window.speechSynthesis.speak(utterance);
+    });
   },[haltRecognition,stopSpeech,resumeWake]);
   const cancelSpeaking=useCallback(()=>{stopSpeech();busy.current=false;resumeWake();},[stopSpeech,resumeWake]);
   const cancelCommand=useCallback(()=>{haltRecognition();busy.current=false;resumeWake();},[haltRecognition,resumeWake]);
@@ -146,6 +154,7 @@ export function useJarvisVoice({ onCommand, onWake }: { onCommand: (text: string
   useEffect(()=>{
     alive.current=true;const speechWindow=window as VoiceWindow;
     setSupported(Boolean(speechWindow.SpeechRecognition||speechWindow.webkitSpeechRecognition));setSpeechSupported("speechSynthesis" in window);
+    if("speechSynthesis" in window)window.speechSynthesis.getVoices(); // La lista carga después de pedirla.
     const hide=()=>{if(document.hidden){stopAll();setNote("Escucha pausada al salir de la página. Actívala cuando regreses.");}};
     document.addEventListener("visibilitychange",hide);window.addEventListener("pagehide",stopAll);
     return()=>{alive.current=false;wake.current=false;haltRecognition();stopSpeech();document.removeEventListener("visibilitychange",hide);window.removeEventListener("pagehide",stopAll);};

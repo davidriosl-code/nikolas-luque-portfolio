@@ -1,13 +1,14 @@
+import { services } from "./services.ts";
 export const portfolioContact = {
   email: "driosluque@gmail.com",
   phone: "+51 974 988 237",
   github: "https://github.com/davidriosl-code",
   linkedin: "https://www.linkedin.com/in/nikolas-r%C3%ADos-luque-510a641a2/",
-  whatsapp: "https://wa.me/51974988237?text=Hola%20Nikolas%2C%20me%20gustar%C3%ADa%20conversar%20contigo%20sobre%20una%20oportunidad.",
+  whatsapp: "https://wa.me/51974988237?text=Hola%20Nikolas%2C%20quiero%20conversar%20contigo%20sobre%20un%20proyecto%20para%20mi%20negocio.",
 } as const;
 
 export type StackId = "web" | "backend" | "android" | "datos" | "flujo" | "herramientas";
-export type SectionId = "inicio" | "sobre-mi" | "capacidades" | "stack" | "valor-diferencial" | "contacto";
+export type SectionId = "inicio" | "sobre-mi" | "trabajos" | "servicios" | "capacidades" | "stack" | "valor-diferencial" | "contacto";
 export type PortfolioAction =
   | { type: "navigate"; target: SectionId; label: string }
   | { type: "stack"; target: StackId; label: string }
@@ -66,9 +67,18 @@ function parsePart(raw: string): AssistantPlan {
     if (wantsNavigation) return action({ type: "navigate", target: "sobre-mi", label: "Ver perfil" });
     return answer("Nikolas Luque estudia Diseño y Desarrollo de Software en Arequipa, Perú. Su perfil reúne desarrollo web, Android y datos, con una perspectiva práctica de marketing, ventas y emprendimiento. Tecnología con un motivo, no solo con un nombre complicado.");
   }
+  if (/\b(escribe|escribir|escribeme|redacta|redactar)\b/.test(text)) return { reply: "Para escribir textos necesito la conversación con IA, que ahora no está conectada. Puedo contarte sobre los trabajos, los servicios y los precios de Nikolas.", actions: [], understood: false };
   if (/\b(contacto|contactar|correo|email|telefono|numero|celular)\b/.test(text)) {
     if (wantsNavigation) return action({ type: "navigate", target: "contacto", label: "Ver contacto" });
     return answer(`Puedes escribirle a ${portfolioContact.email} o llamarlo al ${portfolioContact.phone}. También tiene enlaces directos a WhatsApp, GitHub y LinkedIn.`);
+  }
+  if (/\b(servicio|servicios|precio|precios|cuesta|cuestan|cobra|cobras|costo|tarifa|tarifas|cotizacion)\b/.test(text)) {
+    if (wantsNavigation) return action({ type: "navigate", target: "servicios", label: "Ver servicios y precios" });
+    return answer(`${services.map(service => `${service.name}: ${service.price}`).join(". ")}. Son precios referenciales; la cotización final depende de lo que necesites.`);
+  }
+  if (/\b(trabajos|proyectos|ampara|agroconecta|teckey|nova tech)\b/.test(text)) {
+    if (wantsNavigation) return action({ type: "navigate", target: "trabajos", label: "Ver trabajos" });
+    return answer("Puedes ver AMPARA, AgroConecta PRO, TECKEY, NOVA TECH y este portafolio. Cada uno tiene una vista previa y explica cómo se hizo.");
   }
   const matched = aliases.filter(item => item.pattern.test(text));
   if (matched.length) {

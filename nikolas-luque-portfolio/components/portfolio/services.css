@@ -1,0 +1,15 @@
+/* Servicios: el mismo cristal y las mismas sombras de Trabajos. */
+.services-section{position:relative}.services-section .section-heading{position:relative;z-index:2}
+.services-grid{position:relative;z-index:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px}
+.service-card{grid-column:span 2;display:flex;flex-direction:column;padding:30px;border-radius:32px;border:1px solid #fff;background:linear-gradient(140deg,#ffffffb8,#e6def559 45%,#ffffff94);backdrop-filter:blur(16px) saturate(1.5);box-shadow:inset 0 2px 1px #fff,inset 0 -10px 24px #b89bea26,0 6px 0 #d8d2e599,0 24px 44px #4e376924}
+.service-web,.service-crm{grid-column:span 3}
+.service-head{display:flex;align-items:center;gap:14px;color:#7450b9}.service-head svg{flex:none}.service-head h3{font-size:clamp(24px,2.1vw,31px);line-height:1.12;color:#301934}
+.service-card>p{margin-top:16px;font-size:1rem;line-height:1.7;color:#5f526d}
+.service-card ul{list-style:none;margin:18px 0 26px;padding:0;display:grid;gap:9px}.service-card li{display:flex;gap:10px;font-size:1rem;line-height:1.5;color:#432f52}.service-card li svg{flex:none;margin-top:4px;color:#7450b9}
+.service-foot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-top:20px;border-top:1px solid #58486e26}
+.service-foot strong{display:block;font-family:var(--font-heading);font-weight:600;font-size:clamp(26px,2.3vw,34px);line-height:1.1;letter-spacing:-.03em;color:#301934}.service-foot small{font-size:.875rem;color:#6d607a}
+.service-foot a{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px;border-radius:14px;border:1px solid #fff9;background:linear-gradient(160deg,#64417c,#301934);color:#fff;font-size:.9375rem;font-weight:500;box-shadow:inset 0 1px 1px #ffffff50,0 4px 0 #27122d,0 9px 18px #30193430}.service-foot a:hover{background:linear-gradient(160deg,#7c549a,#3e2145)}
+.service-web{background:linear-gradient(150deg,#50316a,#26112f);border-color:#ffffff40;box-shadow:inset 0 1px 1px #ffffff66,0 6px 0 #1d0c24,0 24px 44px #30193447}.service-web .service-head{color:#d3b9ff}.service-web h3,.service-web .service-foot strong{color:#fff}.service-web>p,.service-web li{color:#e6daf0}.service-web li svg{color:#d3b9ff}.service-web .service-foot{border-color:#ffffff2e}.service-web .service-foot small{color:#d5c4e2}.service-web .service-foot a{background:#fff;color:#301934;box-shadow:0 4px 0 #a58abf}.service-web .service-foot a:hover{background:#eee3fa}
+.services-note{position:relative;z-index:2;margin-top:30px;font-size:.9375rem;line-height:1.6;color:#5f526d}
+@media(max-width:980px){.service-card,.service-web,.service-crm{grid-column:span 3}.service-web{grid-column:1/-1}}
+@media(max-width:700px){.services-grid{gap:20px}.service-card,.service-web,.service-crm{grid-column:1/-1;padding:24px 20px;border-radius:27px}}

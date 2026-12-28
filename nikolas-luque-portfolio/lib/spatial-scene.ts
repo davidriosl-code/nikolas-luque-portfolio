@@ -49,6 +49,7 @@ export function createSpatialScene(canvas:HTMLCanvasElement) {
   const settings:Record<string,{x:number;y:number;scale:number;opacity:number}>= {
     hero:{x:.27,y:.05,scale:1,opacity:1},
     about:{x:-.39,y:.15,scale:.6,opacity:.24},
+    works:{x:.4,y:.12,scale:.85,opacity:.5},
     capabilities:{x:.4,y:-.18,scale:.8,opacity:.35},
     stack:{x:.37,y:.12,scale:.85,opacity:.4},
     perspective:{x:-.32,y:.24,scale:.7,opacity:.4},
