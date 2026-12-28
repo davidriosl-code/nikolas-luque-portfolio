@@ -67,6 +67,7 @@ function parsePart(raw: string): AssistantPlan {
     if (wantsNavigation) return action({ type: "navigate", target: "sobre-mi", label: "Ver perfil" });
     return answer("Nikolas Luque estudia Diseño y Desarrollo de Software en Arequipa, Perú. Su perfil reúne desarrollo web, Android y datos, con una perspectiva práctica de marketing, ventas y emprendimiento. Tecnología con un motivo, no solo con un nombre complicado.");
   }
+  if (/\b(escribe|escribir|escribeme|redacta|redactar)\b/.test(text)) return { reply: "Para escribir textos necesito la conversación con IA, que ahora no está conectada. Puedo contarte sobre los trabajos, los servicios y los precios de Nikolas.", actions: [], understood: false };
   if (/\b(contacto|contactar|correo|email|telefono|numero|celular)\b/.test(text)) {
     if (wantsNavigation) return action({ type: "navigate", target: "contacto", label: "Ver contacto" });
     return answer(`Puedes escribirle a ${portfolioContact.email} o llamarlo al ${portfolioContact.phone}. También tiene enlaces directos a WhatsApp, GitHub y LinkedIn.`);
